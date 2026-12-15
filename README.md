@@ -2,6 +2,8 @@
 Energy-adaptive TinyML gesture recognition on Arduino Nano 33 BLE Sense Rev2. It switches between 3 on-device models by energy level and confidence, with a live web dashboard.
 <div align="center">
 
+<div align="center">
+
 # ⚡ Energy-Adaptive TinyML for Gesture Recognition
 
 **Three neural networks on one microcontroller. The board picks which one to run from the energy left and how sure it is.**
@@ -128,49 +130,74 @@ int8 is **1.7–1.9× faster** and **2.8× smaller**, with no accuracy loss.
 > [!WARNING]
 > Power the board **only through its own USB port**. Nothing needs to be wired to the pins.
 
+### Record data (optional)
+
+1. Open `first_data_accumulation_code/first_data_accumulation_code.ino`.
+2. Set `LABEL` (idle, punch, throw, wave) and `NUM_WINDOWS` (40 = training, 10 = test), then upload.
+3. Do the gesture, then copy the Serial Monitor output into a `.csv` file.
+
 ### Board
 
 1. Arduino IDE → **Boards Manager** → install **Arduino Mbed OS Nano Boards**.
 2. Install the libraries: **ArduinoBLE**, **Arduino_BMI270_BMM150**, and a TensorFlow Lite Micro library that provides `TensorFlowLite.h`.
-3. Open `firmware/lpes_ble_demo/lpes_ble_demo.ino`, select **Arduino Nano 33 BLE**, and upload.
+3. Open `LPES_demo/lpes_ble_demo/lpes_ble_demo.ino`, select **Arduino Nano 33 BLE**, and upload.
 4. If the upload hangs, double-press **RST** and select the new COM port.
 
 ### Dashboard
 
 1. Close the Arduino Serial Monitor (it blocks the USB port).
-2. Open `demo/dashboard.html` in **Chrome** (desktop).
+2. Open `LPES_demo/dashboard.html` in **Chrome** (desktop).
 3. Click **Connect USB** or **Connect Bluetooth → LPES-ML**. Do not pair the board in the Windows Bluetooth settings; connect only from Chrome.
 4. Use the controls: policy (Battery rule / Cascade / Fixed), buffer level, harvesting, fast drain, pause.
 5. Click **Export log (CSV)** and **Analyse session** for a full report.
 
 ### Notebook
 
-1. Open `notebook/lpes_project.ipynb` in Google Colab.
-2. Upload the CSVs from `data/` and run all cells.
-3. Run the blocks in `notebook/colab_cells.py` in order (see `notebook/README.md`).
+1. Open `energy_adaptive_tinyml_training.ipynb` in Google Colab.
+2. Run all cells and upload the CSVs from `for collab/` (and `left test files for collab/` for the left-hand test).
+3. Add the blocks from `LPES_final/colab_cells.py` at the end, one cell each, and run them in order.
 
 ---
 
 ## 📁 Repository layout
 
 ```
-├── docs/
-│   └── proposal.md          original proposal README
-├── firmware/
-│   ├── data_collection/     sketch used to record the IMU CSVs
-│   ├── lpes_ble_demo/       demo firmware (BLE + USB), scaler.h, model_large/medium/small.h
-│   └── timing_all/          timing sketch (float32 + int8, 200 runs per model)
-├── notebook/                Colab notebook (training) + colab_cells.py (statistics, int8, cascade, simulator)
-├── data/                    recorded IMU CSVs (see data/README.md)
-├── results/                 figures and CSVs from the notebook
-├── experiments/
-│   ├── augmentation/        mirror + rotation augmentation (not adopted)
-│   ├── left_training/       right + left hand training (not adopted)
-│   ├── ble_test/            Bluetooth on vs off timing
-│   └── live_left_tests/     live left-hand test logs
-└── demo/
-    ├── dashboard.html       web dashboard (Web Bluetooth + Web Serial), open in Chrome
-    └── logs/                33-min demo session log (CSV) + its analysis report (PDF)
+README.md                                this page
+docs/proposal.md                         original proposal
+
+# 1. Recording data
+first_data_accumulation_code/            records training data (right hand)
+first_data_accumulation_code_left/       same sketch, used for the left hand
+test_data_code/                          records test data (10 windows)
+idle/ punch/ throw/ wave/                raw recordings per gesture (.txt + .csv)
+punch 2/                                 second punch recording + its sketches
+for collab/                              the 10 right-hand CSVs used in Colab
+left test files for collab/              left-hand test CSVs
+
+# 2. Training (Google Colab)
+energy_adaptive_tinyml_training.ipynb    training notebook
+features_train.csv, features_test.csv    the 60 features per window
+model_large.h, model_medium.h,           exported models
+model_small_int8.h
+results/                                 analysis results (Pareto, cascade, McNemar)
+
+# 3. Board sketches (in the order they were made)
+step_a_small/                            first test: Small model only
+step_b_adaptive/                         3 models + battery switching
+step_b_adaptive_left/                    same sketch, models for the left-hand test
+v2/                                      model files used by step_b_adaptive
+timing_all/                              timing test (float32 + int8)
+LPES_demo/                               final firmware + web dashboard
+LPES_final/                              analysis cells (colab_cells.py) + steps
+
+# 4. Experiments (not adopted)
+cell_aug.py, results_aug/                augmentation (mirror + rotation)
+cell_lefttrain.py, results_lr/           training on right + left hand
+left python files/, mirror left/         copies of the final models (as in LPES_demo)
+
+# 5. Logs
+session logs/                            demo log + report, live left tests, BLE test
+dash.png                                 dashboard screenshot
 ```
 
 ---
