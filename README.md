@@ -8,32 +8,33 @@ Three gesture models run on the board and recognise 4 gestures: idle, punch, thr
 
 Demo video: add link here
 
-Main finding
+#Main finding:
 
 The biggest model is not always the best choice.
 
 Large uses about 4× more estimated inference energy than Small.
 Large was the most sensitive to hand and session changes (but the best under large tilts).
 A confidence cascade (Small first, Large only when unsure) keeps about the same accuracy with 58–79% less estimated inference energy.
-How it works
+
+#How it works
 IMU at 50 Hz  →  1 s window (50 samples × 6 axes)  →  60 features  →  chosen model  →  gesture
 Part	Details
 Features	mean, std, rms, min, max + FFT power (bins 1–5), for each of the 6 axes
 Models	Large 128-64-32 (18,276 params) · Medium 64-32 (6,116) · Small 32 (2,084)
 Format	TFLite Micro, float32 (int8 versions also exported and timed)
 Accepted output	confidence ≥ 0.70 and the same class 2 windows in a row; otherwise "uncertain"
-How the model is chosen
+#How the model is chosen
 Policy	Rule
 Battery rule	Goes down Large → Medium at 70% and Medium → Small at 30%. Goes back up at 35% and 75% (hysteresis, so it does not jump back and forth).
 Cascade	Run Small first. If confidence < 0.85, also run Large.
 Fixed	Always Large or always Small (for comparison).
-How energy is counted
+#How energy is counted
 Estimated, not measured: $E = P \cdot t$
 $P = 9.98$ mW, from the nRF52840 datasheet (64 MHz, 3.0 V)
 $t$ = time measured on the board with micros() (features + model)
 The energy buffer is simulated in software: 4000 µJ in the firmware (5000 µJ in the offline simulator), with optional harvesting of 25 µJ per window.
-Results
-1. Speed and energy on the board
+#Results
+#1. Speed and energy on the board
 
 200 runs per model, variation < 0.2%. Feature extraction takes 0.46 ms.
 
@@ -44,7 +45,7 @@ Small	0.51 ms	0.30 ms	9.7 µJ
 
 int8 is 1.7–1.9× faster and 2.8× smaller, with no accuracy loss.
 
-2. Accuracy when conditions change (offline test sets)
+#2. Accuracy when conditions change (offline test sets)
 Test	Large	Medium	Small
 Right hand (same as training)	0.98	0.98	0.98
 Left hand	0.60	0.875	0.925
@@ -52,14 +53,14 @@ Tilt ≤ 30°	0.95	0.95	0.95
 Left hand, Large vs Small: McNemar p = 0.0002.
 All tilt angles: Large is better than Small (p < 1e-5).
 All significant results still hold after a Holm correction over the 12 tests.
-3. Live on the board
+#3. Live on the board
 What	Result
 Left hand, live (2 runs)	Small 71–74% vs Large 45–50% accepted & correct (combined CMH p = 0.002; runs not paired)
 Cascade: how often Large is needed	2.6% of windows
 Cascade energy (estimated)	16.2 µJ per window: −79% vs always-Large live (77 µJ), −58% vs Large on the bench (38.9 µJ)
 Bluetooth effect on Large	3.95 ms with BLE off vs 8–9 ms with BLE on (controlled test)
 Battery rule with harvesting	64 Small ↔ Medium switches in 25 min ("flapping"): Medium uses ≈ 38 µJ live, more than the 25 µJ harvested
-From proposal to final project
+#From proposal to final project
 
 The original proposal is kept in docs/proposal.md.
 
@@ -71,7 +72,7 @@ Quantisation	int8 for Small only	float32 and int8 for all three, timed on the bo
 Expected result	Large best (~92%), Small ~80%	all 0.98 in training conditions; Large least robust under change
 Evaluation	accuracy, time, size (TBD)	bootstrap CIs, McNemar, Fisher, Pareto, simulator, live tests
 Output	Serial Monitor	web dashboard (USB + Bluetooth), CSV logs, automatic analysis report
-Repository layout
+#Repository layout
 docs/
   proposal.md          original proposal README
 firmware/
@@ -89,29 +90,29 @@ experiments/
 demo/
   dashboard.html       web dashboard (Web Bluetooth + Web Serial), open in Chrome
   logs/                33-min demo session log (CSV) + its analysis report (PDF)
-How to run
-Board
+#How to run
+#Board
 Arduino IDE → Boards Manager → install Arduino Mbed OS Nano Boards.
 Install the libraries: ArduinoBLE, Arduino_BMI270_BMM150, and a TensorFlow Lite Micro library that provides TensorFlowLite.h.
 Open firmware/lpes_ble_demo/lpes_ble_demo.ino, select Arduino Nano 33 BLE, and upload.
 If the upload hangs, double-press RST and select the new COM port.
-Dashboard
+#Dashboard
 Close the Arduino Serial Monitor (it blocks the USB port).
 Open demo/dashboard.html in Chrome (desktop).
 Click Connect USB or Connect Bluetooth → LPES-ML. Do not pair the board in the OS Bluetooth settings.
 Use the controls: policy (Battery rule / Cascade / Fixed), buffer level, harvesting, fast drain, pause.
 Click Export log (CSV) and Analyse session for a full report.
-Notebook
+#Notebook
 Open notebook/lpes_project.ipynb in Google Colab.
 Upload the CSVs from data/ and run all cells.
 Run the blocks in notebook/colab_cells.py in order (see notebook/README.md).
-Limitations
+#Limitations
 Energy is estimated (datasheet power × measured time), not measured with a meter.
 The energy buffer and harvesting are simulated. There is no real capacitor or solar cell.
 Sensing costs much more than inference: the IMU uses about 2 mJ per window; inference uses 10–80 µJ.
 Small dataset: one person, few sessions. Results depend a lot on board orientation and how gestures are done.
 No sleep modes: the firmware busy-waits between windows.
-Future work
+#Future work
 Adapt the sensing rate, not only the model.
 Stop the "flapping" with a wider hysteresis gap or a minimum time before switching.
 More people and sessions, and features that do not depend on orientation.
