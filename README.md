@@ -1,28 +1,27 @@
 # Energy Adaptive TinyML or Gesture-Recognition by Ahmed-Shoeb
 Energy-adaptive TinyML gesture recognition on Arduino Nano 33 BLE Sense Rev2. It switches between 3 on-device models by energy level and confidence, with a live web dashboard.
-<div align="center">
+<h1 align="center">⚡ Energy-Adaptive TinyML for Gesture Recognition</h1>
 
-<div align="center">
+<p align="center"><b>Three neural networks on one microcontroller. The board picks which one to run from the energy left and how sure it is.</b></p>
 
-# ⚡ Energy-Adaptive TinyML for Gesture Recognition
+<p align="center">
+  <img src="https://img.shields.io/badge/Arduino-Nano%2033%20BLE%20Sense%20Rev2-00979D?logo=arduino&logoColor=white" alt="Arduino"/>
+  <img src="https://img.shields.io/badge/TensorFlow%20Lite-Micro-FF6F00?logo=tensorflow&logoColor=white" alt="TFLite Micro"/>
+  <img src="https://img.shields.io/badge/Training-Google%20Colab-F9AB00?logo=googlecolab&logoColor=white" alt="Colab"/>
+  <img src="https://img.shields.io/badge/Dashboard-Web%20Bluetooth%20%2B%20USB-0082FC?logo=bluetooth&logoColor=white" alt="Bluetooth"/>
+  <img src="https://img.shields.io/badge/UniTN-Low--Power%20Embedded%20Systems%202025%2F26-003366" alt="Course"/>
+</p>
 
-**Three neural networks on one microcontroller. The board picks which one to run from the energy left and how sure it is.**
+<p align="center">
+  <a href="#-main-finding">Main finding</a> •
+  <a href="#-how-it-works">How it works</a> •
+  <a href="#-results">Results</a> •
+  <a href="#-how-to-run">How to run</a> •
+  <a href="#-repository-layout">Repository layout</a> •
+  <a href="#-limitations">Limitations</a>
+</p>
 
-![Arduino](https://img.shields.io/badge/Arduino-Nano%2033%20BLE%20Sense%20Rev2-00979D?logo=arduino&logoColor=white)
-![TFLite Micro](https://img.shields.io/badge/TensorFlow%20Lite-Micro-FF6F00?logo=tensorflow&logoColor=white)
-![Colab](https://img.shields.io/badge/Training-Google%20Colab-F9AB00?logo=googlecolab&logoColor=white)
-![Bluetooth](https://img.shields.io/badge/Dashboard-Web%20Bluetooth%20%2B%20USB-0082FC?logo=bluetooth&logoColor=white)
-![Course](https://img.shields.io/badge/UniTN-Low--Power%20Embedded%20Systems%202025%2F26-003366)
-
-[Main finding](#-main-finding) •
-[How it works](#-how-it-works) •
-[Results](#-results) •
-[How to run](#-how-to-run) •
-[Limitations](#-limitations)
-
-🎥 **Demo video:** _add link here_
-
-</div>
+<p align="center">🎥 <b>Demo video:</b> <i>add link here</i></p>
 
 ---
 
@@ -161,44 +160,60 @@ int8 is **1.7–1.9× faster** and **2.8× smaller**, with no accuracy loss.
 
 ## 📁 Repository layout
 
-```
-README.md                                this page
-docs/proposal.md                         original proposal
+**📄 Documents**
 
-# 1. Recording data
-first_data_accumulation_code/            records training data (right hand)
-first_data_accumulation_code_left/       same sketch, used for the left hand
-test_data_code/                          records test data (10 windows)
-idle/ punch/ throw/ wave/                raw recordings per gesture (.txt + .csv)
-punch 2/                                 second punch recording + its sketches
-for collab/                              the 10 right-hand CSVs used in Colab
-left test files for collab/              left-hand test CSVs
+| Folder / file | What it is |
+|---|---|
+| `README.md` | This page |
+| `docs/proposal.md` | Original project proposal |
 
-# 2. Training (Google Colab)
-energy_adaptive_tinyml_training.ipynb    training notebook
-features_train.csv, features_test.csv    the 60 features per window
-model_large.h, model_medium.h,           exported models
-model_small_int8.h
-results/                                 analysis results (Pareto, cascade, McNemar)
+**1️⃣ Recording data**
 
-# 3. Board sketches (in the order they were made)
-step_a_small/                            first test: Small model only
-step_b_adaptive/                         3 models + battery switching
-step_b_adaptive_left/                    same sketch, models for the left-hand test
-v2/                                      model files used by step_b_adaptive
-timing_all/                              timing test (float32 + int8)
-LPES_demo/                               final firmware + web dashboard
-LPES_final/                              analysis cells (colab_cells.py) + steps
+| Folder / file | What it is |
+|---|---|
+| `first_data_accumulation_code/` | Sketch that records training data (right hand) |
+| `first_data_accumulation_code_left/` | Same sketch, used for the left hand |
+| `test_data_code/` | Sketch that records test data (10 windows) |
+| `idle/` `punch/` `throw/` `wave/` | Raw recordings, one folder per gesture (`.txt` + `.csv`) |
+| `punch 2/` | Second punch recording + its sketches |
+| `for collab/` | The 10 right-hand CSVs used in Colab |
+| `left test files for collab/` | Left-hand test CSVs |
 
-# 4. Experiments (not adopted)
-cell_aug.py, results_aug/                augmentation (mirror + rotation)
-cell_lefttrain.py, results_lr/           training on right + left hand
-left python files/, mirror left/         copies of the final models (as in LPES_demo)
+**2️⃣ Training (Google Colab)**
 
-# 5. Logs
-session logs/                            demo log + report, live left tests, BLE test
-dash.png                                 dashboard screenshot
-```
+| Folder / file | What it is |
+|---|---|
+| `energy_adaptive_tinyml_training.ipynb` | Training notebook |
+| `features_train.csv`, `features_test.csv` | The 60 features per window |
+| `model_large.h`, `model_medium.h`, `model_small_int8.h` | Exported models |
+| `results/` | Analysis results: Pareto, cascade, McNemar, simulator |
+
+**3️⃣ Board sketches** (in the order they were made)
+
+| Folder | What it is |
+|---|---|
+| `step_a_small/` | First test: Small model only |
+| `step_b_adaptive/` | 3 models + battery switching |
+| `step_b_adaptive_left/` | Same sketch, with the models used for the left-hand test |
+| `v2/` | Model files used by `step_b_adaptive` |
+| `timing_all/` | Timing test (float32 + int8, 200 runs per model) |
+| `LPES_demo/` | **Final firmware + web dashboard** |
+| `LPES_final/` | Analysis cells (`colab_cells.py`) + steps |
+
+**4️⃣ Experiments** (not adopted)
+
+| Folder / file | What it is |
+|---|---|
+| `cell_aug.py`, `results_aug/` | Augmentation (mirror + rotation) |
+| `cell_lefttrain.py`, `results_lr/` | Training on right + left hand |
+| `left python files/`, `mirror left/` | Copies of the final models (same as in `LPES_demo`) |
+
+**5️⃣ Logs**
+
+| Folder / file | What it is |
+|---|---|
+| `session logs/` | 33-min demo log + report, live left-hand tests, Bluetooth test |
+| `dash.png` | Dashboard screenshot |
 
 ---
 
@@ -242,6 +257,4 @@ The original proposal is kept in [`docs/proposal.md`](docs/proposal.md).
 
 ---
 
-<div align="center">
-<sub>Low-Power Embedded Systems · University of Trento · A.Y. 2025/26</sub>
-</div>
+<p align="center"><sub>Low-Power Embedded Systems · University of Trento · A.Y. 2025/26</sub></p>
